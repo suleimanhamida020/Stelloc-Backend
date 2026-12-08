@@ -38,10 +38,12 @@ export interface VaultAuditStore {
   listAllocation(
     contractId: string,
     allocationId: string,
+    organizationId?: string,
   ): Promise<VaultAuditRecord[]>;
   listPayment(
     contractId: string,
     paymentId: string,
+    organizationId?: string,
   ): Promise<VaultAuditRecord[]>;
 }
 
