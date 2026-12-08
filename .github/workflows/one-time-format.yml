@@ -1,31 +1,38 @@
-name: One-time Prettier repair
+name: One-time Prettier export
 on:
   push:
     branches: [feat/issues-51-55-assurance-privacy-compliance]
 permissions:
-  contents: write
+  contents: read
 jobs:
-  repair:
+  export:
+    name: Export formatted changes shard ${{ matrix.shard }}
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-        with:
-          ref: feat/issues-51-55-assurance-privacy-compliance
-          persist-credentials: true
       - uses: actions/setup-node@v4
         with:
           node-version: 24
           cache: npm
       - run: npm ci
-      - name: Format and commit canonical Prettier output
+      - run: npm run format
+      - name: Export formatted files without pushing
         shell: bash
+        env:
+          SHARD: ${{ matrix.shard }}
         run: |
-          npm run format
-          git diff --check
-          if [ -n "$(git status --porcelain)" ]; then
-            git config user.name "github-actions[bot]"
-            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add --all
-            git commit -m "style: apply Prettier after upstream merge"
-            git push origin HEAD:refs/heads/feat/issues-51-55-assurance-privacy-compliance
-          fi
+          node --input-type=module <<'NODE'
+          import { execFileSync } from "node:child_process";
+          import { readFileSync } from "node:fs";
+          const changed = execFileSync("git", ["diff", "--name-only", "-z"])
+            .toString("utf8").split("\0").filter(Boolean);
+          for (const [i, path] of changed.entries()) {
+            if (i % 4 !== Number(process.env.SHARD)) continue;
+            console.log("STELLOC_FORMATTED_FILE\t" + path + "\t" + readFileSync(path).toString("base64"));
+          }
+          console.log("STELLOC_FORMAT_DONE\t" + changed.length);
+          NODE
