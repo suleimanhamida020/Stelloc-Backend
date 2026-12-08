@@ -170,6 +170,13 @@ const contracts: Record<string, z.ZodTypeAny> = {
   "POST /v1/jobs/:id/retry": z.object({ retried: z.literal(true) }).strict(),
   "GET /v1/audit/allocations/:allocationId": events,
   "GET /v1/audit/payments/:paymentId": events,
+  "POST /v1/notifications/preferences": z.object({ saved: z.literal(true) }).strict(),
+  "POST /v1/notifications/events": z.object({ queued: z.number().int().nonnegative() }).passthrough(),
+  "GET /v1/notifications/inbox": z.object({ notifications: z.array(z.unknown()) }).strict(),
+  "GET /v1/vault/lifecycle/:transactionHash": z.object({ transaction: z.object({
+    transactionHash: z.string(), stage: z.string(), updatedAt: z.string(),
+  }).passthrough() }).strict(),
+  "GET /v1/audit/immutable/export": z.object({ integrityVerified: z.boolean(), records: z.array(z.unknown()) }).passthrough(),
   "POST /v1/compliance/accept": z.object({ accepted: z.literal(true) }).strict(),
   "POST /v1/privacy/requests": z.object({ id: uuid, status: z.literal("pending") }).strict(),
   "GET /v1/privacy/requests": z.object({ requests: z.array(z.unknown()) }).strict(),

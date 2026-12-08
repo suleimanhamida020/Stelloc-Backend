@@ -47,7 +47,7 @@ export function registerPrivacyRoutes(
     if (!parsed.success)
       return reply
         .status(400)
-        .send({ error: { code: "INVALID_REQUEST", requestId: request.id } });
+        .send({ error: { code: "INVALID_REQUEST", message: "Malformed privacy request", requestId: request.id } });
     try {
       const id = await service.submitRequest(
         await principal(request),
@@ -78,7 +78,7 @@ export function registerPrivacyRoutes(
     if (!params.success || !body.success)
       return reply
         .status(400)
-        .send({ error: { code: "INVALID_REQUEST", requestId: request.id } });
+        .send({ error: { code: "INVALID_REQUEST", message: "Malformed privacy request", requestId: request.id } });
     try {
       await service.processRequest(await principal(request), {
         requestId: params.data.requestId,
@@ -105,7 +105,7 @@ export function registerPrivacyRoutes(
       if (!parsed.success)
         return reply
           .status(400)
-          .send({ error: { code: "INVALID_REQUEST", requestId: request.id } });
+          .send({ error: { code: "INVALID_REQUEST", message: "Malformed privacy request", requestId: request.id } });
       try {
         await service.anonymizeMember(
           await principal(request),
@@ -122,7 +122,7 @@ export function registerPrivacyRoutes(
     if (!parsed.success)
       return reply
         .status(400)
-        .send({ error: { code: "INVALID_REQUEST", requestId: request.id } });
+        .send({ error: { code: "INVALID_REQUEST", message: "Malformed privacy request", requestId: request.id } });
     try {
       const id = await service.addHold(
         await principal(request),
@@ -141,7 +141,7 @@ export function registerPrivacyRoutes(
       if (!parsed.success)
         return reply
           .status(400)
-          .send({ error: { code: "INVALID_REQUEST", requestId: request.id } });
+          .send({ error: { code: "INVALID_REQUEST", message: "Malformed privacy request", requestId: request.id } });
       try {
         await service.releaseHold(await principal(request), parsed.data.holdId);
         return reply.status(204).send();

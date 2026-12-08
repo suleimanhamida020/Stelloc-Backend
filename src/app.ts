@@ -173,7 +173,9 @@ export function buildApp(
 ): FastifyInstance {
   const app = Fastify({
     bodyLimit: 100_000,
-    trustProxy: config.STELLOC_TRUST_PROXY_HOPS ?? false,
+    trustProxy: config.STELLOC_TRUST_PROXY_HOPS
+      ? (_address: string, hop: number) => hop < config.STELLOC_TRUST_PROXY_HOPS!
+      : false,
     logger: {
       level: config.LOG_LEVEL,
       redact: {
@@ -384,7 +386,7 @@ export function buildApp(
         "/v1/payment-approvals/authorize",
         "/v1/vault/transactions",
         "/v1/vault/transactions/submit",
-      ].includes(path)) return;
+      ].includes(path ?? "")) return;
       const principal = principals.get(request);
       if (!principal) return reply.status(401).send({
         error: {

@@ -106,7 +106,7 @@ test("rejects untrusted browser origins and rate limits protected API calls", as
   );
   assert.equal(
     preflight.headers["access-control-allow-methods"],
-    "GET, POST, DELETE, OPTIONS",
+    "GET, POST, PATCH, DELETE, OPTIONS",
   );
 
   const first = await app.inject({

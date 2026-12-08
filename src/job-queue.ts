@@ -24,7 +24,7 @@ const jobInputSchema = z.discriminatedUnion("type", [
         .object({
           service: z.literal("stelloc-backend"),
           severity: z.literal("critical"),
-          dependency: z.enum(["database", "stellar_rpc"]),
+          dependency: z.enum(["database", "stellar_rpc", "security"]),
           operation: z.string().min(1).max(80),
           occurredAt: z.string().datetime(),
           message: z.string().max(240),
