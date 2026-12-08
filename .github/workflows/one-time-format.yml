@@ -1,0 +1,31 @@
+name: One-time Prettier repair
+on:
+  push:
+    branches: [feat/issues-51-55-assurance-privacy-compliance]
+permissions:
+  contents: write
+jobs:
+  repair:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: feat/issues-51-55-assurance-privacy-compliance
+          persist-credentials: true
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Format and commit canonical Prettier output
+        shell: bash
+        run: |
+          npm run format
+          git diff --check
+          if [ -n "$(git status --porcelain)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add --all
+            git commit -m "style: apply Prettier after upstream merge"
+            git push origin HEAD:refs/heads/feat/issues-51-55-assurance-privacy-compliance
+          fi
